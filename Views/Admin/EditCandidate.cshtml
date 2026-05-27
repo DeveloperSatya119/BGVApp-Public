@@ -1,0 +1,74 @@
+@model EditCandidateViewModel
+@{ ViewData["Title"] = "Edit Candidate"; }
+<div class="page-fade-in">
+    <div class="form-panel">
+        <div class="form-panel-header">
+            <a asp-action="Dashboard" class="back-link"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+            <h4 class="form-panel-title"><i class="bi bi-pencil-square"></i> Edit Candidate</h4>
+        </div>
+        <form asp-action="EditCandidate" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <div asp-validation-summary="All" class="alert-box alert-error mb-4"></div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="field-group">
+                        <label class="field-label required">Full Name</label>
+                        <input asp-for="FullName" class="field-input" />
+                        <span asp-validation-for="FullName" class="field-error"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="field-group">
+                        <label class="field-label">Email</label>
+                        <input asp-for="Email" type="email" class="field-input" readonly />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="field-group">
+                        <label class="field-label">New Password <small>(leave blank to keep current)</small></label>
+                        <input asp-for="NewPassword" type="password" class="field-input" placeholder="New password..." />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="field-group">
+                        <label class="field-label">Phone Number</label>
+                        <input asp-for="PhoneNumber" class="field-input" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="field-group">
+                        <label class="field-label">Employee ID</label>
+                        <input asp-for="EmployeeId" class="field-input" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="field-group">
+                        <label class="field-label">Department</label>
+                        <input asp-for="Department" class="field-input" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="field-group">
+                        <label class="field-label">Designation</label>
+                        <input asp-for="Designation" class="field-input" />
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="field-group">
+                        <label class="field-label">Account Status</label>
+                        <label class="toggle-switch">
+                            <input asp-for="IsActive" type="checkbox" />
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Active</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions mt-4">
+                <a asp-action="Dashboard" class="btn-cancel">Cancel</a>
+                <button type="submit" class="btn-submit"><i class="bi bi-check-lg"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>

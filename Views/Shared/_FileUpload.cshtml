@@ -1,0 +1,49 @@
+@{
+    var label = ViewData["Label"]?.ToString() ?? "File";
+    var name = ViewData["Name"]?.ToString() ?? "file";
+    var required = (bool)(ViewData["Required"] ?? false);
+    var existing = ViewData["Existing"]?.ToString();
+    var accept = ViewData["Accept"]?.ToString() ?? ".pdf,.jpg,.jpeg,.png";
+    var hasFile = !string.IsNullOrEmpty(existing);
+    var uniqueId = $"upload_{name}_{Guid.NewGuid().ToString("N").Substring(0,6)}";
+}
+
+<div class="field-group">
+    <label class="field-label @(required ? "required" : "optional")">
+        @label
+        @if (!required) { <span class="opt-badge">Optional</span> }
+    </label>
+    <div class="upload-zone @(hasFile ? "has-file" : "")" id="zone_@uniqueId" onclick="document.getElementById('@uniqueId').click()">
+        <input type="file" name="@name" id="@uniqueId" accept="@accept"
+               class="upload-input" onchange="handleFileSelect(this, 'zone_@uniqueId', 'preview_@uniqueId')" />
+        <div class="upload-placeholder" id="ph_@uniqueId" style="@(hasFile ? "display:none" : "")">
+            <div class="upload-icon"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+            <div class="upload-text">
+                <span class="upload-main">Click to upload</span>
+                <span class="upload-hint">@accept.Replace(",", ", ") · Max 10MB</span>
+            </div>
+        </div>
+        <div class="upload-preview" id="preview_@uniqueId" style="@(!hasFile ? "display:none" : "")">
+            <div class="file-icon-area"><i class="bi bi-file-earmark-check-fill"></i></div>
+            <div class="file-info">
+                @if (hasFile)
+                {
+                    <span class="file-name">@System.IO.Path.GetFileName(existing)</span>
+                    <span class="file-status">Uploaded ✓</span>
+                }
+                else
+                {
+                    <span class="file-name" id="fname_@uniqueId">—</span>
+                    <span class="file-status">Ready to upload</span>
+                }
+            </div>
+            <div class="file-actions-mini">
+                @if (hasFile)
+                {
+                    <a href="/@existing" target="_blank" class="mini-btn" onclick="event.stopPropagation()"><i class="bi bi-eye"></i></a>
+                }
+                <button type="button" class="mini-btn mini-change" onclick="event.stopPropagation(); document.getElementById('@uniqueId').click()"><i class="bi bi-arrow-repeat"></i></button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,306 @@
+@model BGVFormViewModel
+@{
+    ViewData["Title"] = "BGV Submission Form";
+    var isSubmitted = Model.Status == SubmissionStatus.Submitted || Model.Status == SubmissionStatus.Approved;
+}
+
+<div class="page-fade-in">
+    @if (isSubmitted)
+    {
+        <div class="submitted-banner">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+                <strong>Form Successfully Submitted!</strong>
+                <span>Your BGV form has been submitted and is under review. You may still update documents if needed.</span>
+            </div>
+            <span class="status-pill-lg status-submitted">@Model.Status.ToString()</span>
+        </div>
+    }
+
+    <div class="bgv-progress-bar mb-4">
+        <div class="progress-label">Completion Progress</div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+
+    <form asp-action="SaveForm" method="post" enctype="multipart/form-data" id="bgvForm">
+        @Html.AntiForgeryToken()
+
+        <!-- Section 1: ID Documents -->
+        <div class="form-section" id="sec1">
+            <div class="section-header">
+                <div class="section-num">1</div>
+                <div>
+                    <h5 class="section-title">Identity Documents</h5>
+                    <p class="section-desc">Upload your government-issued identity proofs</p>
+                </div>
+                <div class="section-badge" id="badge1"></div>
+            </div>
+            <div class="section-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "PAN Card" }, { "Name", "PanCard" }, { "Required", true },
+                            { "Existing", Model.PanCardPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Aadhar Card" }, { "Name", "AadharCard" }, { "Required", true },
+                            { "Existing", Model.AadharCardPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Driving License" }, { "Name", "DrivingLicense" }, { "Required", false },
+                            { "Existing", Model.DrivingLicensePath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Passport" }, { "Name", "Passport" }, { "Required", false },
+                            { "Existing", Model.PassportPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Voter ID" }, { "Name", "VoterId" }, { "Required", false },
+                            { "Existing", Model.VoterIdPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Employment -->
+        <div class="form-section" id="sec2">
+            <div class="section-header">
+                <div class="section-num">2</div>
+                <div>
+                    <h5 class="section-title">Employment History</h5>
+                    <p class="section-desc">Upload documents from your previous employment</p>
+                </div>
+                <div class="section-badge" id="badge2"></div>
+            </div>
+            <div class="section-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Relieving + Joining Letter (All Previous Employers)" },
+                            { "Name", "RelievingJoiningLetter" }, { "Required", false },
+                            { "Existing", Model.RelievingJoiningLetterPath }, { "Accept", ".pdf,.jpg,.jpeg,.png,.doc,.docx" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Last 3 Months Payslip" }, { "Name", "Payslip" }, { "Required", false },
+                            { "Existing", Model.PayslipPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Last 3 Months Bank Statement" }, { "Name", "BankStatement" }, { "Required", false },
+                            { "Existing", Model.BankStatementPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Form 26A" }, { "Name", "Form26A" }, { "Required", false },
+                            { "Existing", Model.Form26APath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Form 16 (A + B)" }, { "Name", "Form16" }, { "Required", false },
+                            { "Existing", Model.Form16Path }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Latest Service History Passbook (PDF)" }, { "Name", "ServicePassbook" }, { "Required", false },
+                            { "Existing", Model.ServicePassbookPath }, { "Accept", ".pdf" }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Personal Details -->
+        <div class="form-section" id="sec3">
+            <div class="section-header">
+                <div class="section-num">3</div>
+                <div>
+                    <h5 class="section-title">Personal & Bank Details</h5>
+                    <p class="section-desc">Enter your bank account information</p>
+                </div>
+                <div class="section-badge" id="badge3"></div>
+            </div>
+            <div class="section-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="field-group">
+                            <label class="field-label">Bank Name</label>
+                            <input asp-for="BankName" class="field-input" placeholder="e.g. State Bank of India" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="field-group">
+                            <label class="field-label">Account Number</label>
+                            <input asp-for="BankAccountNumber" class="field-input" placeholder="Enter account number" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="field-group">
+                            <label class="field-label">IFSC Code</label>
+                            <input asp-for="IfscCode" class="field-input" placeholder="e.g. SBIN0001234" style="text-transform:uppercase" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="field-group">
+                            <label class="field-label">Branch Name</label>
+                            <input asp-for="BranchName" class="field-input" placeholder="e.g. Hyderabad Main Branch" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Cancelled Cheque" }, { "Name", "CancelledCheque" }, { "Required", false },
+                            { "Existing", Model.CancelledChequePath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Education -->
+        <div class="form-section" id="sec4">
+            <div class="section-header">
+                <div class="section-num">4</div>
+                <div>
+                    <h5 class="section-title">Educational Documents</h5>
+                    <p class="section-desc">Upload your academic certificates and marksheets</p>
+                </div>
+                <div class="section-badge" id="badge4"></div>
+            </div>
+            <div class="section-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "10th Marksheet / Certificate" }, { "Name", "TenthMarksheet" }, { "Required", false },
+                            { "Existing", Model.TenthMarksheetPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "12th / +2 Marksheet / Certificate" }, { "Name", "TwelfthMarksheet" }, { "Required", false },
+                            { "Existing", Model.TwelfthMarksheetPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "B.Tech / BS / BE Marksheet / Certificate" }, { "Name", "BtechMarksheet" }, { "Required", false },
+                            { "Existing", Model.BtechMarksheetPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "+3 / MCA Marksheet / Certificate" }, { "Name", "PGMarksheet" }, { "Required", false },
+                            { "Existing", Model.PGMarksheetPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Templates -->
+        <div class="form-section" id="sec5">
+            <div class="section-header">
+                <div class="section-num">5</div>
+                <div>
+                    <h5 class="section-title">BGV Templates</h5>
+                    <p class="section-desc">Download, fill and upload the BGV forms below</p>
+                </div>
+                <div class="section-badge" id="badge5"></div>
+            </div>
+            <div class="section-body">
+                <div class="template-download-row mb-4">
+                    <div class="template-dl-card">
+                        <i class="bi bi-file-earmark-arrow-down-fill"></i>
+                        <div>
+                            <strong>BGV Form Template</strong>
+                            <span>Download, fill and upload</span>
+                        </div>
+                        <a href="/templates/eDrushti_BGV_Form.pdf" download class="btn-dl-template">
+                            <i class="bi bi-download"></i> Download
+                        </a>
+                    </div>
+                    <div class="template-dl-card">
+                        <i class="bi bi-file-earmark-arrow-down-fill"></i>
+                        <div>
+                            <strong>BGV Consent Form Template</strong>
+                            <span>Download, fill and upload</span>
+                        </div>
+                        <a href="/templates/eDrushti_BGV_Consent_Form.pdf" download class="btn-dl-template">
+                            <i class="bi bi-download"></i> Download
+                        </a>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Filled BGV Form (Upload)" }, { "Name", "BgvForm" }, { "Required", false },
+                            { "Existing", Model.BgvFormPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_FileUpload", new ViewDataDictionary(ViewData) {
+                            { "Label", "Filled BGV Consent Form (Upload)" }, { "Name", "BgvConsentForm" }, { "Required", false },
+                            { "Existing", Model.BgvConsentFormPath }, { "Accept", ".pdf,.jpg,.jpeg,.png" }
+                        })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions-sticky">
+            <div class="form-actions-inner">
+                <div class="save-hint"><i class="bi bi-info-circle"></i> Save progress anytime. Submit when all documents are ready.</div>
+                <div class="action-btn-group">
+                    <button type="submit" name="action" value="save" class="btn-save-progress">
+                        <i class="bi bi-floppy"></i> Save Progress
+                    </button>
+                    <button type="submit" name="action" value="submit" class="btn-final-submit" onclick="return confirmSubmit()">
+                        <i class="bi bi-send-check-fill"></i> Submit BGV Form
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+function confirmSubmit() {
+    return confirm('Are you sure you want to submit your BGV form? Please ensure all required documents are uploaded.');
+}
+
+// Progress calculation
+function updateProgress() {
+    const uploads = document.querySelectorAll('.upload-zone');
+    const filled = document.querySelectorAll('.upload-zone.has-file, .field-input[value]:not([value=""])');
+    const total = uploads.length + 4; // 4 text fields
+    const inputs = document.querySelectorAll('.field-input');
+    let textFilled = 0;
+    inputs.forEach(i => { if (i.value && i.value.trim()) textFilled++; });
+    const fileFilled = document.querySelectorAll('.upload-zone.has-file').length;
+    const pct = Math.min(100, Math.round(((fileFilled + textFilled) / (uploads.length + inputs.length)) * 100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+}
+document.addEventListener('DOMContentLoaded', updateProgress);
+document.querySelectorAll('input[type="file"]').forEach(i => i.addEventListener('change', updateProgress));
+document.querySelectorAll('.field-input').forEach(i => i.addEventListener('input', updateProgress));
+</script>
+}

@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11620.152 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BGVApp", "BGVApp.csproj", "{993BCEDA-654F-3EB8-63C1-866B5204C9FC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{993BCEDA-654F-3EB8-63C1-866B5204C9FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{993BCEDA-654F-3EB8-63C1-866B5204C9FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{993BCEDA-654F-3EB8-63C1-866B5204C9FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{993BCEDA-654F-3EB8-63C1-866B5204C9FC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {EA30CC8C-8FFE-41C9-9F3C-E78DC3C1B36F}
+	EndGlobalSection
+EndGlobal

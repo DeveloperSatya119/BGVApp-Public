@@ -1,0 +1,131 @@
+@model AdminSubmissionViewModel
+@{ ViewData["Title"] = "View Submission — " + Model.User.FullName; }
+<div class="page-fade-in">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <a asp-action="Dashboard" class="back-link"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+        <a asp-action="DownloadExcel" class="btn-outline-action"><i class="bi bi-download"></i> Export All</a>
+    </div>
+
+    <!-- Candidate Info -->
+    <div class="candidate-profile-card mb-4">
+        <div class="profile-avatar-lg">@Model.User.FullName.Substring(0,1).ToUpper()</div>
+        <div class="profile-info">
+            <h3>@Model.User.FullName</h3>
+            <div class="profile-meta">
+                <span><i class="bi bi-envelope"></i> @Model.User.Email</span>
+                @if (!string.IsNullOrEmpty(Model.User.EmployeeId)) { <span><i class="bi bi-badge-id"></i> @Model.User.EmployeeId</span> }
+                @if (!string.IsNullOrEmpty(Model.User.Department)) { <span><i class="bi bi-building"></i> @Model.User.Department</span> }
+                @if (!string.IsNullOrEmpty(Model.User.Designation)) { <span><i class="bi bi-briefcase"></i> @Model.User.Designation</span> }
+                @if (!string.IsNullOrEmpty(Model.User.PhoneNumber)) { <span><i class="bi bi-telephone"></i> @Model.User.PhoneNumber</span> }
+            </div>
+        </div>
+        <div class="profile-status">
+            @{
+                var s = Model.Submission?.Status ?? SubmissionStatus.InProgress;
+                var sc = s switch { SubmissionStatus.Submitted => "status-submitted", SubmissionStatus.Approved => "status-approved", SubmissionStatus.Rejected => "status-rejected", SubmissionStatus.UnderReview => "status-review", _ => "status-inprogress" };
+            }
+            <span class="status-pill-lg @sc">@s.ToString()</span>
+            @if (Model.Submission?.SubmittedAt != null)
+            {
+                <div class="submitted-date">Submitted: @Model.Submission.SubmittedAt.Value.ToString("dd MMM yyyy, hh:mm tt")</div>
+            }
+        </div>
+    </div>
+
+    @if (Model.Submission == null)
+    {
+        <div class="empty-submission"><i class="bi bi-file-earmark-x"></i><p>No BGV form submitted yet.</p></div>
+    }
+    else
+    {
+        <!-- Status Update -->
+        <div class="panel mb-4">
+            <div class="panel-header"><h5 class="panel-title"><i class="bi bi-gear"></i> Update Status</h5></div>
+            <form asp-action="UpdateStatus" method="post" class="p-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="submissionId" value="@Model.Submission.Id" />
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="field-label">BGV Status</label>
+                        <select name="status" class="field-select">
+                            @foreach (var status in Enum.GetValues<SubmissionStatus>())
+                            {
+                                <option value="@((int)status)" selected="@(Model.Submission.Status == status)">@status.ToString()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="field-label">Admin Remarks</label>
+                        <input type="text" name="remarks" class="field-input" value="@Model.Submission.AdminRemarks" placeholder="Add remarks..." />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn-submit w-100"><i class="bi bi-check-lg"></i> Update</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        string FileLink(string? path, string label)
+        {
+            if (string.IsNullOrEmpty(path)) return $"<span class='no-file'><i class='bi bi-x-circle'></i> Not uploaded</span>";
+            return $"<div class='file-link-group'><a href='/{path}' target='_blank' class='file-view-btn'><i class='bi bi-eye'></i> View</a><a href='/Admin/DownloadFile?path=/{path}' class='file-dl-btn'><i class='bi bi-download'></i> Download</a></div>";
+        }
+
+        <!-- ID Documents -->
+        <div class="panel mb-4">
+            <div class="panel-header"><h5 class="panel-title"><i class="bi bi-person-badge"></i> ID Documents</h5></div>
+            <div class="doc-grid p-4">
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-credit-card"></i> PAN Card</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.PanCardPath, "PAN"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-fingerprint"></i> Aadhar Card</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.AadharCardPath, "Aadhar"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-car-front"></i> Driving License</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.DrivingLicensePath, "DL"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-passport"></i> Passport</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.PassportPath, "Passport"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-check2-square"></i> Voter ID</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.VoterIdPath, "VoterID"))</div></div>
+            </div>
+        </div>
+
+        <!-- Employment -->
+        <div class="panel mb-4">
+            <div class="panel-header"><h5 class="panel-title"><i class="bi bi-briefcase"></i> Employment History</h5></div>
+            <div class="doc-grid p-4">
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-file-text"></i> Relieving + Joining Letter</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.RelievingJoiningLetterPath, "Letters"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-receipt"></i> Last 3 Month Payslip</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.PayslipPath, "Payslip"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-bank"></i> Last 3 Month Bank Statement</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.BankStatementPath, "Bank Stmt"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-file-earmark-text"></i> Form 26A</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.Form26APath, "26A"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-file-earmark-text"></i> Form 16 (A+B)</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.Form16Path, "Form16"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-journal-bookmark"></i> Service History Passbook</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.ServicePassbookPath, "Passbook"))</div></div>
+            </div>
+        </div>
+
+        <!-- Personal Details -->
+        <div class="panel mb-4">
+            <div class="panel-header"><h5 class="panel-title"><i class="bi bi-person-lines-fill"></i> Personal & Bank Details</h5></div>
+            <div class="doc-grid p-4">
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-bank2"></i> Bank Name</div><div class="doc-value"><span class="text-val">@(Model.Submission.BankName ?? "—")</span></div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-123"></i> Account Number</div><div class="doc-value"><span class="text-val">@(Model.Submission.BankAccountNumber ?? "—")</span></div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-hash"></i> IFSC Code</div><div class="doc-value"><span class="text-val">@(Model.Submission.IfscCode ?? "—")</span></div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-geo-alt"></i> Branch</div><div class="doc-value"><span class="text-val">@(Model.Submission.BranchName ?? "—")</span></div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-credit-card-2-front"></i> Cancelled Cheque</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.CancelledChequePath, "Cheque"))</div></div>
+            </div>
+        </div>
+
+        <!-- Education -->
+        <div class="panel mb-4">
+            <div class="panel-header"><h5 class="panel-title"><i class="bi bi-mortarboard"></i> Educational Documents</h5></div>
+            <div class="doc-grid p-4">
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-journal-text"></i> 10th Marksheet</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.TenthMarksheetPath, "10th"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-journal-text"></i> 12th/+2 Marksheet</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.TwelfthMarksheetPath, "12th"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-mortarboard-fill"></i> B.Tech/BS/BE</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.BtechMarksheetPath, "BTech"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-award"></i> +3/MCA</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.PGMarksheetPath, "PG"))</div></div>
+            </div>
+        </div>
+
+        <!-- Templates -->
+        <div class="panel mb-4">
+            <div class="panel-header"><h5 class="panel-title"><i class="bi bi-file-earmark-check"></i> BGV Templates</h5></div>
+            <div class="doc-grid p-4">
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-file-earmark-pdf"></i> BGV Form</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.BgvFormPath, "BGV Form"))</div></div>
+                <div class="doc-row"><div class="doc-label"><i class="bi bi-file-earmark-pdf"></i> BGV Consent Form</div><div class="doc-value">@Html.Raw(FileLink(Model.Submission.BgvConsentFormPath, "Consent"))</div></div>
+            </div>
+        </div>
+    }
+</div>

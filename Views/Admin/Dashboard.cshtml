@@ -1,0 +1,192 @@
+@using BGVApp.Models
+@using BGVApp.ViewModels
+@model BGVApp.ViewModels.CandidateListViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="page-fade-in">
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-body">
+                    <div class="stat-number">@Model.TotalCount</div>
+                    <div class="stat-label">Total Candidates</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="bi bi-person-check-fill"></i></div>
+                <div class="stat-body">
+                    <div class="stat-number">@Model.ActiveCount</div>
+                    <div class="stat-label">Active Candidates</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="bi bi-file-earmark-check-fill"></i></div>
+                <div class="stat-body">
+                    <div class="stat-number">@Model.SubmittedCount</div>
+                    <div class="stat-label">Forms Submitted</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Candidate Table -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h5 class="panel-title"><i class="bi bi-people"></i> Candidate Management</h5>
+                <p class="panel-subtitle">Manage all registered candidates and view their BGV submissions</p>
+            </div>
+            <div class="panel-actions">
+                <a href="/Admin/DownloadExcel" class="btn-outline-action">
+                    <i class="bi bi-file-earmark-excel"></i> Export
+                </a>
+                <a href="/Admin/CreateCandidate" class="btn-primary-action">
+                    <i class="bi bi-person-plus"></i> Add Candidate
+                </a>
+            </div>
+        </div>
+        <div class="panel-search-row">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Search candidates..." class="search-input" />
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table" id="candidateTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Candidate</th>
+                        <th>Employee ID</th>
+                        <th>Department</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Active</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{int idx = 1;}
+                    @foreach (var c in Model.Candidates)
+                    {
+                        <tr>
+                            <td class="row-num">@(idx++)</td>
+                            <td>
+                                <div class="candidate-cell">
+                                    <div class="candidate-avatar">@(c.FullName.Length > 0 ? c.FullName.Substring(0,1).ToUpper() : "?")</div>
+                                    <div>
+                                        <div class="candidate-name">@c.FullName</div>
+                                        <div class="candidate-email">@c.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="emp-id-badge">@(c.EmployeeId ?? "—")</span></td>
+                            <td>@(c.Department ?? "—")</td>
+                            <td>@(c.PhoneNumber ?? "—")</td>
+                            <td>
+                                @{
+                                    var sub = c.BGVSubmission;
+                                    string statusClass, statusLabel;
+                                    if (sub == null) { statusClass = "status-inprogress"; statusLabel = "No Form"; }
+                                    else if (sub.Status == SubmissionStatus.Submitted) { statusClass = "status-submitted"; statusLabel = "Submitted"; }
+                                    else if (sub.Status == SubmissionStatus.Approved) { statusClass = "status-approved"; statusLabel = "Approved"; }
+                                    else if (sub.Status == SubmissionStatus.Rejected) { statusClass = "status-rejected"; statusLabel = "Rejected"; }
+                                    else if (sub.Status == SubmissionStatus.UnderReview) { statusClass = "status-review"; statusLabel = "Under Review"; }
+                                    else { statusClass = "status-inprogress"; statusLabel = "In Progress"; }
+                                }
+                                <span class="status-pill @statusClass">@statusLabel</span>
+                            </td>
+                            <td>
+                                <form action="/Admin/ToggleActive" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button type="submit" class="toggle-btn @(c.IsActive ? "toggle-active" : "toggle-inactive")">
+                                        <i class="bi bi-@(c.IsActive ? "toggle-on" : "toggle-off")"></i>
+                                        @(c.IsActive ? "Active" : "Inactive")
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="date-cell">@c.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="/Admin/ViewSubmission/@c.Id" class="action-btn btn-view" title="View Submission">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="/Admin/EditCandidate/@c.Id" class="action-btn btn-edit" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button class="action-btn btn-delete" title="Delete"
+                                            onclick="confirmDelete('@c.Id', '@Html.Raw(c.FullName.Replace("'","\\\'"))')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Candidates.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                <i class="bi bi-inbox"></i><br />
+                                No candidates yet. <a href="/Admin/CreateCandidate">Add the first one</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete <strong id="deleteName"></strong>?<br/>
+                <small class="text-muted">This will remove all their submitted documents and data.</small></p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="/Admin/DeleteCandidate" method="post" id="deleteForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteId" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function confirmDelete(id, name) {
+    document.getElementById('deleteId').value = id;
+    document.getElementById('deleteName').textContent = name;
+    var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+document.getElementById('searchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase();
+    document.querySelectorAll('#candidateTable tbody tr').forEach(function(row) {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
+}

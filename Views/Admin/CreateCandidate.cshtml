@@ -1,0 +1,67 @@
+@model BGVApp.ViewModels.CreateCandidateViewModel
+@{
+    ViewData["Title"] = "Add New Candidate";
+}
+
+<div class="page-fade-in d-flex justify-content-center align-items-start" style="min-height: calc(100vh - 120px); padding-top: 40px;">
+    <div class="form-panel" style="width: 100%; max-width: 560px;">
+        <div class="form-panel-header">
+            <a href="/Admin/Dashboard" class="back-link"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+            <h4 class="form-panel-title"><i class="bi bi-person-plus-fill"></i> Add New Candidate</h4>
+        </div>
+
+        <form action="/Admin/CreateCandidate" method="post">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+            {
+                <div class="alert-box alert-error mb-4">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div>
+                        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@err.ErrorMessage</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="field-group">
+                        <label class="field-label required">Full Name</label>
+                        <input name="FullName" type="text" class="field-input" placeholder="John Doe" value="@Model.FullName" />
+                        <span asp-validation-for="FullName" class="field-error"></span>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="field-group">
+                        <label class="field-label required">Email Address</label>
+                        <input name="Email" type="email" class="field-input" placeholder="john@example.com" value="@Model.Email" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="field-group">
+                        <label class="field-label required">Password</label>
+                        <input name="Password" type="password" class="field-input" placeholder="Min 6 characters" />
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="field-group">
+                        <label class="field-label">Phone Number</label>
+                        <input name="PhoneNumber" type="tel" class="field-input" placeholder="+91 9876543210" value="@Model.PhoneNumber" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions mt-4">
+                <a href="/Admin/Dashboard" class="btn-cancel">Cancel</a>
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-person-plus"></i> Create Candidate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

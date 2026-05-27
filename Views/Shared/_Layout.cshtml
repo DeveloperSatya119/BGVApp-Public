@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — eDrushti IT Services</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <nav class="sidebar d-flex flex-column" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon"><i class="bi bi-shield-check-fill"></i></div>
+                <div class="brand-text">
+                    <span class="brand-name">eDrushti</span>
+                    <span class="brand-sub">IT Services</span>
+                </div>
+            </div>
+            <div class="sidebar-divider"></div>
+            @if (User.IsInRole("Admin"))
+            {
+                <nav class="sidebar-nav flex-grow-1">
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                       href="/Admin/Dashboard">
+                        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                    </a>
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "CreateCandidate" ? "active" : "")"
+                       href="/Admin/CreateCandidate">
+                        <i class="bi bi-person-plus"></i><span>Add Candidate</span>
+                    </a>
+                    <a class="nav-link" href="/Admin/DownloadExcel">
+                        <i class="bi bi-file-earmark-excel"></i><span>Export Excel</span>
+                    </a>
+                </nav>
+            }
+            else
+            {
+                <nav class="sidebar-nav flex-grow-1">
+                    <a class="nav-link active" href="/Candidate/Form">
+                        <i class="bi bi-file-earmark-person"></i><span>BGV Form</span>
+                    </a>
+                </nav>
+            }
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">
+                        @{
+                            var uname = User.Identity?.Name ?? "U";
+                            var initial = uname.Length > 0 ? uname.Substring(0, 1).ToUpper() : "U";
+                        }
+                        @initial
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">@(User.Identity?.Name?.Split('@')[0] ?? "User")</span>
+                        <span class="user-role">@(User.IsInRole("Admin") ? "Administrator" : "Candidate")</span>
+                    </div>
+                </div>
+                <form action="/Account/Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-logout" title="Logout">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+
+        <div class="main-content" id="mainContent">
+            <header class="topbar">
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-title">@ViewData["Title"]</div>
+                <div class="topbar-right">
+                    <span class="badge-role @(User.IsInRole("Admin") ? "role-admin" : "role-candidate")">
+                        <i class="bi bi-@(User.IsInRole("Admin") ? "shield-fill" : "person-fill")"></i>
+                        @(User.IsInRole("Admin") ? "Admin" : "Candidate")
+                    </span>
+                </div>
+            </header>
+            <main class="page-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert-toast alert-success-toast" id="successToast">
+                        <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert-toast alert-error-toast" id="errorToast">
+                        <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
